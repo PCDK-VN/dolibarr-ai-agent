@@ -1,0 +1,16 @@
+# Dolibarr language file - vi_VN - aiagent
+CHARSET=UTF-8
+Module500100Name=AI Agent
+Module500100Desc=Tích hợp trợ lý AI Dolibarr (FastAPI Harness, ReAct Loop, LangGraph HITL)
+AiAgentMenuTitle=AI Agent
+AiAgentMenuWorkspace=Trợ lý AI
+AiAgentMenuSetup=Cấu hình AI Agent
+AiAgentPageTitle=Trợ lý AI Dolibarr (NLCNPM23CS-09)
+AiAgentLoggedInAs=Tài khoản Dolibarr
+AiAgentOpenNewTab=Mở tab mới
+AiAgentOpenWorkspace=Mở Trợ lý AI
+AiAgentSetupTitle=Cấu hình module AI Agent
+AiAgentSetupDesc=Thiết lập địa chỉ dịch vụ FastAPI AI Agent Harness để nhúng vào giao diện Dolibarr.
+AiAgentHarnessUrlLabel=URL dịch vụ AI Agent Harness
+AiAgentHarnessUrlHelp=Địa chỉ trình duyệt truy cập tới FastAPI Harness (mặc định: http://127.0.0.1:8001).
+AiAgentInvalidUrl=URL không hợp lệ. Vui lòng nhập đường dẫn bắt đầu bằng http:// hoặc https://.

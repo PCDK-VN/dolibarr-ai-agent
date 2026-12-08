@@ -1,0 +1,54 @@
+services:
+  mariadb:
+    image: mariadb:10.6
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+    ports:
+      - "13306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  dolibarr:
+    image: tuxgasy/dolibarr:latest
+    environment:
+      - DOLI_DB_HOST=mariadb
+      - DOLI_DB_USER=${MYSQL_USER}
+      - DOLI_DB_PASSWORD=${MYSQL_PASSWORD}
+      - DOLI_DB_NAME=${MYSQL_DATABASE}
+      - DOLI_URL_ROOT=${DOLI_URL_ROOT:-http://localhost:18080}
+    ports:
+      - "18080:80"
+    depends_on:
+      - mariadb
+    volumes:
+      - dolibarr_html:/var/www/html
+      - dolibarr_docs:/var/www/documents
+      - ./dolibarr_custom:/var/www/html/custom
+
+  ai-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      - DOLIBARR_BASE_URL=http://dolibarr/api/index.php
+      - PORT=8000
+      - HARNESS_DB_PATH=/app/data/harness_state.db
+      - AUDIT_LOG_PATH=/app/logs/audit.jsonl
+    ports:
+      - "8001:8000"
+    depends_on:
+      - dolibarr
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  mariadb_data:
+  dolibarr_html:
+  dolibarr_docs:

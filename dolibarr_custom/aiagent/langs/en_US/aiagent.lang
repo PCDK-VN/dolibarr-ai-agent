@@ -1,0 +1,16 @@
+# Dolibarr language file - en_US - aiagent
+CHARSET=UTF-8
+Module500100Name=AI Agent
+Module500100Desc=Dolibarr AI Agent integration (FastAPI Harness, ReAct Loop, LangGraph HITL)
+AiAgentMenuTitle=AI Agent
+AiAgentMenuWorkspace=AI Assistant
+AiAgentMenuSetup=AI Agent Setup
+AiAgentPageTitle=Dolibarr AI Agent Assistant (NLCNPM23CS-09)
+AiAgentLoggedInAs=Dolibarr User
+AiAgentOpenNewTab=Open in New Tab
+AiAgentOpenWorkspace=Open AI Agent
+AiAgentSetupTitle=AI Agent Configuration
+AiAgentSetupDesc=Configure the FastAPI AI Agent Harness service URL embedded inside Dolibarr.
+AiAgentHarnessUrlLabel=AI Agent Harness URL
+AiAgentHarnessUrlHelp=Browser-accessible URL of the FastAPI Harness service (default: http://127.0.0.1:8001).
+AiAgentInvalidUrl=Invalid URL. Please enter a valid http:// or https:// URL.

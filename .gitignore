@@ -1,0 +1,29 @@
+# Virtual environments
+.venv/
+venv/
+
+# IDE & Editor files
+.idea/
+.vscode/
+
+# Python cache & bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+coverage/
+
+# Environment secrets
+.env
+.env.local
+
+# Runtime SQLite state & audit logs
+data/
+logs/
+*.db
+*.sqlite
+*.jsonl

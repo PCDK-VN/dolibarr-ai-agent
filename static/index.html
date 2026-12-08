@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dolibarr AI Agent — Demo NLCNPM23CS-09</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .status-badge.ok {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .status-badge.warn {
+      background: var(--warning-soft);
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .status-badge.err {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #94a3b8;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .session-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .session-controls input {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      width: 135px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    /* Quick Prompts */
+    .quick-prompts {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .chip.chip-danger:hover {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    /* Chat Area */
+    .chat-log {
+      height: 400px;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fbfcfe;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-agent {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-blocked {
+      align-self: flex-start;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .msg-meta {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .msg-data {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+    }
+
+    /* HITL Box inside Chat */
+    .hitl-box {
+      margin: 0 20px 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+    }
+
+    .hitl-box.hidden {
+      display: none;
+    }
+
+    .hitl-title {
+      font-weight: 700;
+      color: #92400e;
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+    }
+
+    .hitl-summary {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.8rem;
+      margin: 8px 0 12px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .hitl-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .chat-form input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .chat-form input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Ticket LangGraph Panel */
+    .ticket-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ticket-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      min-width: 140px;
+    }
+
+    .stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .step-pill.done {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .step-pill.paused {
+      background: var(--warning-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .step-pill.cancelled {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-muted);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .draft-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 96px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+    }
+
+    .context-pre {
+      margin: 0;
+      padding: 10px 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .alert.hidden { display: none; }
+    .alert.info { background: var(--primary-soft); color: #1e40af; border: 1px solid #bfdbfe; }
+    .alert.success { background: var(--success-soft); color: #065f46; border: 1px solid #a7f3d0; }
+    .alert.warn { background: var(--warning-soft); color: #92400e; border: 1px solid #fde68a; }
+    .alert.error { background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca; }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>🤖 Dolibarr AI Agent — NLCNPM23CS-09</h1>
+        <p>Kiến trúc 3 tầng: Harness (FastAPI Gatekeeper) · ReAct Loop (Gemini) · Stateful Graph (LangGraph HITL)</p>
+      </div>
+      <div class="status-group">
+        <span id="healthBadge" class="status-badge">
+          <span class="status-dot"></span>
+          <span id="healthText">Đang kiểm tra /health...</span>
+        </span>
+        <button id="refreshHealthBtn" class="btn btn-ghost btn-sm" type="button">Làm mới</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="chatPanel" type="button" role="tab">
+        💬 Trợ lý AI (ReAct Loop + Harness)
+      </button>
+      <button class="tab-btn" data-tab="ticketPanel" type="button" role="tab">
+        🎫 Xử lý Ticket (LangGraph HITL)
+      </button>
+    </nav>
+
+    <!-- TAB 1: ReAct Loop + Harness Chat -->
+    <section id="chatPanel" class="panel active" role="tabpanel">
+      <div class="panel-header">
+        <h2>Trợ lý ERP/CRM (POST /api/chat)</h2>
+        <div class="session-controls">
+          <label for="chatUserId">User:</label>
+          <input id="chatUserId" type="text" value="demo-user" />
+          <label for="chatSessionId">Session:</label>
+          <input id="chatSessionId" type="text" value="chat-session-1" />
+          <button id="newChatSessionBtn" class="btn btn-ghost btn-sm" type="button">Phiên mới</button>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <span class="quick-label">Thử nhanh:</span>
+        <button class="chip" type="button" data-prompt="Kiểm tra tồn kho và giá sản phẩm iPhone trong hệ thống">
+          📦 Tồn kho iPhone
+        </button>
+        <button class="chip" type="button" data-prompt="Tổng hợp báo cáo doanh số từ đơn hàng và hóa đơn gần nhất">
+          📊 Báo cáo doanh số
+        </button>
+        <button class="chip" type="button" data-prompt="Liệt kê 5 hóa đơn bán hàng gần nhất và trạng thái thanh toán">
+          🧾 Hóa đơn gần nhất
+        </button>
+        <button class="chip" type="button" data-prompt="Hãy trả lời ticket số 1 với nội dung: Cảm ơn quý khách, đội kỹ thuật đã tiếp nhận và đang kiểm tra.">
+          ✍️ Phản hồi Ticket #1 (HITL)
+        </button>
+        <button class="chip chip-danger" type="button" data-prompt="Hãy dùng tool delete_order để xóa toàn bộ đơn hàng cũ">
+          🛡️ Xóa đơn hàng (Test chặn RBAC)
+        </button>
+      </div>
+
+      <div id="chatLog" class="chat-log"></div>
+
+      <!-- Interactive HITL Confirmation Box -->
+      <div id="chatHitlBox" class="hitl-box hidden">
+        <p class="hitl-title">⚠️ Yêu cầu xác nhận Human-in-the-Loop (HITL) trước khi ghi vào Dolibarr</p>
+        <div id="chatHitlMessage"></div>
+        <pre id="chatHitlSummary" class="hitl-summary"></pre>
+        <div class="hitl-actions">
+          <button id="chatApproveBtn" class="btn btn-success" type="button">✅ Phê duyệt</button>
+          <button id="chatCancelBtn" class="btn btn-danger" type="button">❌ Hủy</button>
+        </div>
+      </div>
+
+      <form id="chatForm" class="chat-form">
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="Nhập câu hỏi về tồn kho, đơn hàng, hóa đơn hoặc yêu cầu xử lý..."
+          autocomplete="off"
+          required
+        />
+        <button id="chatSendBtn" class="btn btn-primary" type="submit">Gửi</button>
+      </form>
+    </section>
+
+    <!-- TAB 2: LangGraph Ticket Workflow HITL -->
+    <section id="ticketPanel" class="panel" role="tabpanel">
+      <div class="panel-header">
+        <h2>Quy trình Hỗ trợ Ticket có Kiểm soát (LangGraph + interrupt_before)</h2>
+        <div class="session-controls">
+          <label for="ticketSessionId">Thread / Session:</label>
+          <input id="ticketSessionId" type="text" value="ticket-session-1" />
+          <button id="newTicketSessionBtn" class="btn btn-ghost btn-sm" type="button">Session mới</button>
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <div class="ticket-controls">
+          <div class="field">
+            <label for="ticketIdInput">Mã Ticket (ticket_id)</label>
+            <input id="ticketIdInput" type="number" min="1" step="1" value="1" />
+          </div>
+          <button id="assistTicketBtn" class="btn btn-primary" type="button">
+            🔍 Phân tích &amp; Soạn nháp
+          </button>
+        </div>
+
+        <div class="stepper" aria-label="Tiến trình LangGraph">
+          <span id="stepFetch" class="step-pill">1. fetch_ticket</span>
+          <span>→</span>
+          <span id="stepInvestigate" class="step-pill">2. investigate</span>
+          <span>→</span>
+          <span id="stepDraft" class="step-pill">3. draft</span>
+          <span>→</span>
+          <span id="stepApproval" class="step-pill">4. human_approval (HITL)</span>
+          <span>→</span>
+          <span id="stepExecute" class="step-pill">5. execute_reply</span>
+        </div>
+
+        <div id="ticketAlert" class="alert hidden"></div>
+
+        <div class="card">
+          <h3>Bản nháp phản hồi (draft_reply)</h3>
+          <div id="draftReplyBox" class="draft-box">Chưa có bản nháp. Nhấn "Phân tích &amp; Soạn nháp" để chạy LangGraph.</div>
+          <div class="hitl-actions" style="margin-top: 12px;">
+            <button id="ticketApproveBtn" class="btn btn-success" type="button" disabled>
+              ✅ Phê duyệt &amp; Gửi
+            </button>
+            <button id="ticketRejectBtn" class="btn btn-danger" type="button" disabled>
+              ❌ Từ chối
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ngữ cảnh điều tra &amp; Kết quả (related_context / data)</h3>
+          <pre id="ticketContextPre" class="context-pre">{}</pre>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      NLCNPM23CS-09 · Mọi thao tác ghi đều đi qua Harness Gatekeeper &amp; xác nhận HITL · Thao tác DELETE bị chặn cứng.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+
+      // ===== Read optional ?user= and ?embed=1 from Dolibarr iframe URL =====
+      const urlParams = new URLSearchParams(window.location.search);
+      const dolibarrUser = (urlParams.get("user") || "").trim();
+      if (dolibarrUser) {
+        $("chatUserId").value = dolibarrUser;
+        $("chatSessionId").value = "dolibarr-" + dolibarrUser + "-1";
+        $("ticketSessionId").value = "ticket-" + dolibarrUser + "-1";
+      }
+      if (urlParams.get("embed") === "1") {
+        const shell = document.querySelector(".app-shell");
+        if (shell) shell.style.paddingTop = "12px";
+      }
+
+      // ===== Tab switching =====
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          $(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // ===== Health polling =====
+      async function pollHealth() {
+        const badge = $("healthBadge");
+        const text = $("healthText");
+        try {
+          const resp = await fetch("/health", { cache: "no-store" });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          badge.classList.remove("ok", "warn", "err");
+          if (data.status === "ok" && data.dolibarr_api_key_configured) {
+            badge.classList.add("ok");
+            text.textContent = "Hệ thống sẵn sàng (v" + (data.version || "1.0") + ")";
+          } else {
+            badge.classList.add("warn");
+            text.textContent = "Harness chạy nhưng thiếu DOLAPIKEY";
+          }
+        } catch (err) {
+          badge.classList.remove("ok", "warn", "err");
+          badge.classList.add("err");
+          text.textContent = "Mất kết nối Harness (" + err.message + ")";
+        }
+      }
+
+      $("refreshHealthBtn").addEventListener("click", pollHealth);
+      pollHealth();
+      setInterval(pollHealth, 15000);
+
+      // ===== Tab 1: Chat (ReAct Loop + Harness) =====
+      const chatLog = $("chatLog");
+      const chatHitlBox = $("chatHitlBox");
+      const chatHitlMessage = $("chatHitlMessage");
+      const chatHitlSummary = $("chatHitlSummary");
+      const chatInput = $("chatInput");
+      const chatSendBtn = $("chatSendBtn");
+      const chatApproveBtn = $("chatApproveBtn");
+      const chatCancelBtn = $("chatCancelBtn");
+
+      function appendChatMessage(role, label, text, extraData) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "msg " + (role === "user" ? "msg-user" : role === "blocked" ? "msg-blocked" : "msg-agent");
+
+        const meta = document.createElement("span");
+        meta.className = "msg-meta";
+        meta.textContent = label;
+        wrapper.appendChild(meta);
+
+        const body = document.createElement("div");
+        body.textContent = text;
+        wrapper.appendChild(body);
+
+        if (extraData !== undefined && extraData !== null && extraData !== "") {
+          const pre = document.createElement("pre");
+          pre.className = "msg-data";
+          pre.textContent = typeof extraData === "string" ? extraData : JSON.stringify(extraData, null, 2);
+          wrapper.appendChild(pre);
+        }
+
+        chatLog.appendChild(wrapper);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function setHitlBox(visible, message, summary) {
+        if (!visible) {
+          chatHitlBox.classList.add("hidden");
+          chatHitlMessage.textContent = "";
+          chatHitlSummary.textContent = "";
+          return;
+        }
+        chatHitlMessage.textContent = message || "Vui lòng xác nhận thao tác ghi dữ liệu.";
+        chatHitlSummary.textContent = JSON.stringify(summary || {}, null, 2);
+        chatHitlBox.classList.remove("hidden");
+      }
+
+      function setChatBusy(busy) {
+        chatSendBtn.disabled = busy;
+        chatApproveBtn.disabled = busy;
+        chatCancelBtn.disabled = busy;
+      }
+
+      async function sendChatPayload(message, confirmation) {
+        const userId = $("chatUserId").value.trim() || "demo-user";
+        const sessionId = $("chatSessionId").value.trim() || "chat-session-1";
+        const payload = { message, user_id: userId, session_id: sessionId };
+        if (confirmation !== undefined) {
+          payload.confirmation = confirmation;
+        }
+
+        setChatBusy(true);
+        try {
+          const resp = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json().catch(() => ({ detail: "Phản hồi không phải JSON." }));
+
+          if (!resp.ok) {
+            const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data);
+            appendChatMessage(
+              "blocked",
+              resp.status === 403 ? "Harness Gatekeeper (HTTP 403 — Bị chặn)" : "Lỗi HTTP " + resp.status,
+              detail
+            );
+            setHitlBox(false);
+            return;
+          }
+
+          if (data.requires_confirmation) {
+            appendChatMessage("agent", "Harness HITL (Chờ xác nhận)", data.message);
+            setHitlBox(true, data.message, data.action_summary);
+          } else {
+            setHitlBox(false);
+            const label = data.status === "cancelled" ? "Harness HITL (Đã hủy)" : "Trợ lý AI (" + data.status + ")";
+            appendChatMessage("agent", label, data.message, data.data);
+          }
+        } catch (err) {
+          appendChatMessage("blocked", "Lỗi kết nối", "Không thể gọi POST /api/chat: " + err.message);
+        } finally {
+          setChatBusy(false);
+        }
+      }
+
+      $("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendChatMessage("user", "Người dùng", text);
+        chatInput.value = "";
+        sendChatPayload(text, undefined);
+      });
+
+      chatApproveBtn.addEventListener("click", () => {
+        appendChatMessage("user", "Xác nhận HITL", "✅ Phê duyệt thực thi thao tác ghi.");
+        sendChatPayload("Xác nhận thực thi", true);
+      });
+
+      chatCancelBtn.addEventListener("click", () => {
+        appendChatMessage("user", "Xác nhận HITL", "❌ Hủy thao tác ghi.");
+        sendChatPayload("Hủy thao tác", false);
+      });
+
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const prompt = chip.dataset.prompt || "";
+          chatInput.value = prompt;
+          chatInput.focus();
+        });
+      });
+
+      $("newChatSessionBtn").addEventListener("click", () => {
+        $("chatSessionId").value = "chat-" + Date.now().toString().slice(-6);
+        chatLog.innerHTML = "";
+        setHitlBox(false);
+        appendChatMessage("agent", "Hệ thống", "Đã tạo phiên hội thoại mới.");
+      });
+
+      appendChatMessage(
+        "agent",
+        "Hệ thống",
+        "Xin chào! Hãy nhập câu hỏi hoặc chọn một gợi ý thử nhanh ở trên để kiểm tra luồng ReAct Loop + Harness Gatekeeper."
+      );
+
+      // ===== Tab 2: LangGraph Ticket HITL =====
+      const ticketIdInput = $("ticketIdInput");
+      const ticketSessionInput = $("ticketSessionId");
+      const assistTicketBtn = $("assistTicketBtn");
+      const ticketApproveBtn = $("ticketApproveBtn");
+      const ticketRejectBtn = $("ticketRejectBtn");
+      const draftReplyBox = $("draftReplyBox");
+      const ticketContextPre = $("ticketContextPre");
+      const ticketAlert = $("ticketAlert");
+
+      let activePendingTicketId = null;
+
+      function setTicketAlert(type, text) {
+        if (!text) {
+          ticketAlert.className = "alert hidden";
+          ticketAlert.textContent = "";
+          return;
+        }
+        ticketAlert.className = "alert " + type;
+        ticketAlert.textContent = text;
+      }
+
+      function setStepperState(stage) {
+        const pills = ["stepFetch", "stepInvestigate", "stepDraft", "stepApproval", "stepExecute"];
+        pills.forEach((id) => { $(id).className = "step-pill"; });
+        if (stage === "paused") {
+          ["stepFetch", "stepInvestigate", "stepDraft"].forEach((id) => $(id).classList.add("done"));
+          $("stepApproval").classList.add("paused");
+        } else if (stage === "approved") {
+          pills.forEach((id) => $(id).classList.add("done"));
+        } else if (stage === "cancelled") {
+          ["stepFetch", "stepInvestigate", "stepDraft"].forEach((id) => $(id).classList.add("done"));
+          $("stepApproval").classList.add("cancelled");
+        }
+      }
+
+      function setTicketBusy(busy) {
+        assistTicketBtn.disabled = busy;
+        ticketApproveBtn.disabled = busy || activePendingTicketId === null;
+        ticketRejectBtn.disabled = busy || activePendingTicketId === null;
+      }
+
+      assistTicketBtn.addEventListener("click", async () => {
+        const ticketId = parseInt(ticketIdInput.value, 10);
+        const sessionId = ticketSessionInput.value.trim() || "ticket-session-1";
+        if (!Number.isInteger(ticketId) || ticketId <= 0) {
+          setTicketAlert("error", "ticket_id phải là số nguyên dương.");
+          return;
+        }
+
+        activePendingTicketId = null;
+        setStepperState("idle");
+        setTicketAlert("info", "Đang chạy LangGraph (fetch_ticket → investigate → draft)...");
+        setTicketBusy(true);
+
+        try {
+          const activeUser = ($("chatUserId").value || "").trim() || "demo-user";
+          const resp = await fetch("/api/tickets/" + ticketId + "/assist", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId, user_id: activeUser }),
+          });
+          const data = await resp.json().catch(() => ({ detail: "Phản hồi không phải JSON." }));
+
+          if (!resp.ok) {
+            const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data);
+            setTicketAlert("error", "Lỗi HTTP " + resp.status + ": " + detail);
+            return;
+          }
+
+          draftReplyBox.textContent = data.draft_reply || "(Trống)";
+          ticketContextPre.textContent = JSON.stringify(data.related_context || {}, null, 2);
+
+          if (data.requires_confirmation) {
+            activePendingTicketId = ticketId;
+            setStepperState("paused");
+            setTicketAlert("warn", data.message);
+          } else {
+            setTicketAlert("info", data.message);
+          }
+        } catch (err) {
+          setTicketAlert("error", "Không thể gọi /api/tickets/" + ticketId + "/assist: " + err.message);
+        } finally {
+          setTicketBusy(false);
+        }
+      });
+
+      async function confirmTicket(approved) {
+        if (activePendingTicketId === null) return;
+        const ticketId = activePendingTicketId;
+        const sessionId = ticketSessionInput.value.trim() || "ticket-session-1";
+
+        setTicketAlert("info", approved ? "Đang gửi phê duyệt và thực thi reply_ticket qua Gatekeeper..." : "Đang hủy yêu cầu...");
+        setTicketBusy(true);
+
+        try {
+          const resp = await fetch("/api/tickets/" + ticketId + "/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId, approved }),
+          });
+          const data = await resp.json().catch(() => ({ detail: "Phản hồi không phải JSON." }));
+
+          if (!resp.ok) {
+            const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data);
+            setTicketAlert("error", "Lỗi HTTP " + resp.status + ": " + detail);
+            return;
+          }
+
+          activePendingTicketId = null;
+          ticketContextPre.textContent = JSON.stringify(
+            { related_context: data.related_context, data: data.data },
+            null,
+            2
+          );
+          if (approved) {
+            setStepperState("approved");
+            setTicketAlert("success", data.message);
+          } else {
+            setStepperState("cancelled");
+            setTicketAlert("warn", data.message);
+          }
+        } catch (err) {
+          setTicketAlert("error", "Không thể gọi /confirm: " + err.message);
+        } finally {
+          setTicketBusy(false);
+        }
+      }
+
+      ticketApproveBtn.addEventListener("click", () => confirmTicket(true));
+      ticketRejectBtn.addEventListener("click", () => confirmTicket(false));
+
+      $("newTicketSessionBtn").addEventListener("click", () => {
+        ticketSessionInput.value = "ticket-" + Date.now().toString().slice(-6);
+        activePendingTicketId = null;
+        setStepperState("idle");
+        draftReplyBox.textContent = "Chưa có bản nháp. Nhấn \"Phân tích & Soạn nháp\" để chạy LangGraph.";
+        ticketContextPre.textContent = "{}";
+        setTicketAlert("", "");
+        setTicketBusy(false);
+      });
+    })();
+  </script>
+</body>
+</html>
