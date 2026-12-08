@@ -27,3 +27,9 @@ logs/
 *.db
 *.sqlite
 *.jsonl
+
+.agents/skills/hallmark/
+
+.agents/skills/hallmark/
+.hallmark/
+skills-lock.json
