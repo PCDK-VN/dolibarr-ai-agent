@@ -6,6 +6,8 @@ import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 import agent_graph
 import dolibarr_tools
 
@@ -177,3 +179,97 @@ def test_investigate_node_sanitizes_malicious_llm_args_without_crashing(client):
         assert body["status"] == "pending_confirmation"
         assert "error" in body["related_context"]
         mock_invoices.assert_not_called()
+
+
+def test_ticket_confirm_applies_edited_draft_reply_via_gatekeeper(client):
+    """HITL state editing: chỉnh sửa bản nháp AI trước khi phê duyệt -> gửi đúng nội dung đã sửa."""
+    reply_calls = []
+
+    def fake_get_ticket(ticket_id: int) -> str:
+        return json.dumps(
+            {
+                "ticket_id": ticket_id,
+                "ref": f"TK-{ticket_id}",
+                "subject": "Hỏi tồn kho",
+                "message": "Sản phẩm còn hàng không?",
+            },
+            ensure_ascii=False,
+        )
+
+    def fake_reply(ticket_id: int, message: str) -> str:
+        reply_calls.append((ticket_id, message))
+        return json.dumps({"status": "success", "ticket_id": ticket_id}, ensure_ascii=False)
+
+    ai_draft = "Bản nháp AI ban đầu: Hiện kho còn 10 sản phẩm."
+    edited_draft = "Chào quý khách, kho còn 8 sản phẩm sẵn sàng giao trong hôm nay. Trân trọng!"
+
+    agent_graph.set_llm_factory(
+        lambda: FakeTicketLLM(tool_call=None, draft_text=ai_draft)
+    )
+
+    with patch.object(dolibarr_tools, "get_ticket_by_id", side_effect=fake_get_ticket), \
+         patch.object(dolibarr_tools, "reply_ticket", side_effect=fake_reply):
+        r_assist = client.post("/api/tickets/19/assist", json={"session_id": "sess-edit"})
+        assert r_assist.status_code == 200
+        assert r_assist.json()["requires_confirmation"] is True
+        assert r_assist.json()["draft_reply"] == ai_draft
+        assert reply_calls == []
+
+        r_confirm = client.post(
+            "/api/tickets/19/confirm",
+            json={
+                "session_id": "sess-edit",
+                "approved": True,
+                "draft_reply": f"  {edited_draft}  ",
+            },
+        )
+        assert r_confirm.status_code == 200
+        body = r_confirm.json()
+        assert body["status"] == "success"
+        assert body["requires_confirmation"] is False
+        assert body["draft_reply"] == edited_draft
+        assert reply_calls == [(19, edited_draft)]
+
+    # Xác nhận audit log ghi nhận metadata edited=True
+    r_audit = client.get("/api/audit-logs?limit=10")
+    assert r_audit.status_code == 200
+    approved_events = [
+        item for item in r_audit.json()["items"]
+        if item["decision"] == "approved" and item["session_id"] == "sess-edit"
+    ]
+    assert len(approved_events) == 1
+    assert approved_events[0]["metadata"]["edited"] is True
+
+
+@pytest.mark.parametrize("bad_draft", ["", "   \t\n  ", "Nội dung lỗi\x00chứa ký tự điều khiển"])
+def test_ticket_confirm_rejects_invalid_edited_draft_with_422_and_zero_writes(client, bad_draft):
+    """Từ chối draft_reply rỗng/khoảng trắng/ký tự điều khiển bằng HTTP 422 và không ghi gì."""
+    reply_calls = []
+
+    def fake_reply(ticket_id: int, message: str) -> str:
+        reply_calls.append((ticket_id, message))
+        return json.dumps({"status": "success"})
+
+    agent_graph.set_llm_factory(
+        lambda: FakeTicketLLM(tool_call=None, draft_text="Bản nháp AI hợp lệ.")
+    )
+
+    with patch.object(
+        dolibarr_tools,
+        "get_ticket_by_id",
+        return_value=json.dumps({"ticket_id": 21, "subject": "Test", "message": "Hi"}),
+    ), patch.object(dolibarr_tools, "reply_ticket", side_effect=fake_reply):
+        r_assist = client.post("/api/tickets/21/assist", json={"session_id": "sess-invalid-draft"})
+        assert r_assist.status_code == 200
+        assert r_assist.json()["requires_confirmation"] is True
+
+        r_bad = client.post(
+            "/api/tickets/21/confirm",
+            json={
+                "session_id": "sess-invalid-draft",
+                "approved": True,
+                "draft_reply": bad_draft,
+            },
+        )
+        assert r_bad.status_code == 422
+        assert reply_calls == []

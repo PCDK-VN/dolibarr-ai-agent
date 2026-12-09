@@ -4,14 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Bảng điều khiển trợ lý AI nội bộ nhúng trong Dolibarr 19.0.2 cho tra cứu tồn kho, báo cáo doanh số và phê duyệt HITL phản hồi ticket." />
-  <title>Dolibarr AI Agent (NLCNPM23CS-09)</title>
+  <title>Dolibarr AI Agent</title>
   <style>
     /* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
      * paper: oklch(97.2% 0.005 252) · accent: oklch(34% 0.095 252) · display: system-ui · body: system-ui
      * nav: compact ERP top workspace bar with underlined mode tabs · signature: inline HITL approval console embedded in Dolibarr 19.0.2 · states: loading, empty, error, full
      * axes: light/sans/dolibarr-navy · posture: Restrained · contrast: pass · v2.0.0 */
     /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, utilitarian ERP console preserves Dolibarr eldy ergonomics; differentiated via flat OKLCH navy hairlines, compact 4px density, inline SVG iconography, and safe Markdown rendering */
-    /* Hallmark · reworded "Tồn kho iPhone" to "Tồn kho PRD-001" · aligns quick prompt with live Dolibarr 19.0.2 product ref PRD-001 */
     /* Hallmark · finish-review: subagent · 6 findings · 6 resolved · gap: none */
     :root {
       --space-3xs: 2px;
@@ -129,7 +128,7 @@
       text-wrap: pretty;
     }
 
-    button, input {
+    button, input, textarea {
       font: inherit;
     }
 
@@ -553,19 +552,6 @@
       transform: translateY(1px);
     }
 
-    .chip.chip-danger {
-      border-color: var(--color-error-border);
-      color: var(--color-error);
-    }
-
-    @media (hover: hover) {
-      .chip.chip-danger:hover {
-        background: var(--color-error-soft);
-        border-color: var(--color-error);
-        color: var(--color-error-hover);
-      }
-    }
-
     /* Chat feed */
     .chat-log {
       height: 400px;
@@ -796,7 +782,8 @@
       border-radius: var(--radius-sm);
       background: var(--color-paper);
       color: var(--color-ink-2);
-      font-family: var(--font-mono);
+      font-family: var(--font-body);
+      font-variant-numeric: tabular-nums;
       font-size: var(--text-xs);
       font-weight: 400;
     }
@@ -883,16 +870,40 @@
     }
 
     .draft-box {
+      width: 100%;
       padding: var(--space-sm);
-      min-height: 120px;
+      min-height: 160px;
       max-width: 72ch;
+      border: 1px solid var(--color-muted);
       border-radius: var(--radius-sm);
-      background: var(--color-paper);
+      background: var(--color-paper-2);
       color: var(--color-ink);
       font-size: var(--text-sm);
       line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
+      resize: vertical;
+      outline: 2px solid transparent;
+      outline-offset: -3px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .draft-box::placeholder {
+      color: var(--color-muted);
+    }
+
+    @media (hover: hover) {
+      .draft-box:hover:not(:disabled) {
+        background: var(--color-paper);
+      }
+    }
+
+    .draft-box:focus-visible {
+      outline-color: var(--color-focus);
+    }
+
+    .draft-box:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--color-paper);
     }
 
     .context-pre {
@@ -943,7 +954,8 @@
       }
 
       .field-input,
-      .field-input-sm {
+      .field-input-sm,
+      .draft-box {
         font-size: 1rem;
       }
     }
@@ -988,8 +1000,8 @@
             </svg>
           </span>
           <div class="brand-text">
-            <h1>Dolibarr AI Agent (NLCNPM23CS-09)</h1>
-            <p>Cổng vận hành nội bộ 3 tầng: Harness Gatekeeper, ReAct Loop và LangGraph HITL</p>
+            <h1>Dolibarr AI Agent</h1>
+            <p>Trợ lý nghiệp vụ nội bộ tích hợp Dolibarr ERP/CRM</p>
           </div>
         </div>
         <div class="status-group">
@@ -1012,7 +1024,7 @@
               <line x1="15" y1="9" x2="9" y2="15"></line>
               <line x1="9" y1="9" x2="15" y2="15"></line>
             </svg>
-            <span id="healthText">Đang kiểm tra /health…</span>
+            <span id="healthText">Đang kiểm tra kết nối…</span>
           </span>
           <button id="refreshHealthBtn" class="btn btn-ghost btn-sm" type="button">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1030,7 +1042,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>Trợ lý AI (ReAct Loop + Harness)</span>
+          <span>Trợ lý nghiệp vụ</span>
         </button>
         <button id="tabTicket" class="tab-btn" data-tab="ticketPanel" type="button" role="tab" aria-selected="false" aria-controls="ticketPanel">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1038,14 +1050,14 @@
             <polyline points="14 2 14 8 20 8"></polyline>
             <path d="M9 15l2 2 4-4"></path>
           </svg>
-          <span>Xử lý Ticket (LangGraph HITL)</span>
+          <span>Hỗ trợ xử lý Ticket</span>
         </button>
       </nav>
 
       <!-- TAB 1: ReAct Loop + Harness Chat -->
       <section id="chatPanel" class="panel active" role="tabpanel" aria-labelledby="tabChat">
         <div class="panel-header">
-          <h2>Truy vấn ERP/CRM và kiểm soát ghi (POST /api/chat)</h2>
+          <h2>Hội thoại &amp; Tra cứu dữ liệu ERP/CRM</h2>
           <div class="session-controls">
             <span class="inline-field">
               <label for="chatUserId">Tài khoản</label>
@@ -1061,11 +1073,11 @@
 
         <div class="quick-prompts">
           <span class="quick-label">Tác vụ nhanh:</span>
-          <button class="chip" type="button" data-prompt="Kiểm tra tồn kho và giá sản phẩm PRD-001 trong hệ thống">
+          <button class="chip" type="button" data-prompt="Kiểm tra danh sách sản phẩm và số lượng tồn kho hiện tại trong hệ thống">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
             </svg>
-            <span>Tồn kho PRD-001</span>
+            <span>Tra cứu tồn kho</span>
           </button>
           <button class="chip" type="button" data-prompt="Tổng hợp báo cáo doanh số từ đơn hàng và hóa đơn gần nhất">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1075,6 +1087,14 @@
             </svg>
             <span>Báo cáo doanh số</span>
           </button>
+          <button class="chip" type="button" data-prompt="Liệt kê 5 đơn đặt hàng gần nhất kèm trạng thái và tổng tiền">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span>Đơn hàng gần nhất</span>
+          </button>
           <button class="chip" type="button" data-prompt="Liệt kê 5 hóa đơn bán hàng gần nhất và trạng thái thanh toán">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -1083,20 +1103,11 @@
             </svg>
             <span>Hóa đơn gần nhất</span>
           </button>
-          <button class="chip" type="button" data-prompt="Hãy trả lời ticket số 1 với nội dung: Cảm ơn quý khách, đội kỹ thuật đã tiếp nhận và đang kiểm tra.">
+          <button class="chip" type="button" data-prompt="Liệt kê 5 phiếu yêu cầu hỗ trợ (ticket) gần nhất từ khách hàng">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
             </svg>
-            <span>Phản hồi Ticket #1 (HITL)</span>
-          </button>
-          <button class="chip chip-danger" type="button" data-prompt="Hãy dùng tool delete_order để xóa toàn bộ đơn hàng cũ">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <line x1="9" y1="9" x2="15" y2="15"></line>
-              <line x1="15" y1="9" x2="9" y2="15"></line>
-            </svg>
-            <span>Thử xóa đơn hàng (RBAC)</span>
+            <span>Ticket hỗ trợ mới</span>
           </button>
         </div>
 
@@ -1154,10 +1165,10 @@
       <!-- TAB 2: LangGraph Ticket Workflow HITL -->
       <section id="ticketPanel" class="panel" role="tabpanel" aria-labelledby="tabTicket">
         <div class="panel-header">
-          <h2>Quy trình hỗ trợ Ticket có kiểm duyệt HITL</h2>
+          <h2>Hỗ trợ xử lý phiếu yêu cầu khách hàng</h2>
           <div class="session-controls">
             <span class="inline-field">
-              <label for="ticketSessionId">Thread / Phiên</label>
+              <label for="ticketSessionId">Mã phiên</label>
               <input id="ticketSessionId" class="field-input field-input-sm" type="text" value="ticket-session-1" />
             </span>
             <button id="newTicketSessionBtn" class="btn btn-ghost btn-sm" type="button">Phiên mới</button>
@@ -1167,7 +1178,7 @@
         <div class="ticket-body">
           <div class="ticket-toolbar">
             <div class="field">
-              <label for="ticketIdInput">Mã Ticket (ticket_id)</label>
+              <label for="ticketIdInput">Mã phiếu hỗ trợ</label>
               <input id="ticketIdInput" class="field-input" type="number" min="1" step="1" value="1" inputmode="numeric" />
             </div>
             <button id="assistTicketBtn" class="btn btn-primary" type="button">
@@ -1179,24 +1190,24 @@
             </button>
           </div>
 
-          <div class="stepper" aria-label="Tiến trình thực thi LangGraph">
-            <span id="stepFetch" class="step-pill">1. fetch_ticket</span>
+          <div class="stepper" aria-label="Tiến trình xử lý phiếu hỗ trợ">
+            <span id="stepFetch" class="step-pill">1. Tiếp nhận</span>
             <span class="step-sep" aria-hidden="true">/</span>
-            <span id="stepInvestigate" class="step-pill">2. investigate</span>
+            <span id="stepInvestigate" class="step-pill">2. Đối chiếu</span>
             <span class="step-sep" aria-hidden="true">/</span>
-            <span id="stepDraft" class="step-pill">3. draft</span>
+            <span id="stepDraft" class="step-pill">3. Soạn nháp</span>
             <span class="step-sep" aria-hidden="true">/</span>
-            <span id="stepApproval" class="step-pill">4. human_approval</span>
+            <span id="stepApproval" class="step-pill">4. Chờ phê duyệt</span>
             <span class="step-sep" aria-hidden="true">/</span>
-            <span id="stepExecute" class="step-pill">5. execute_reply</span>
+            <span id="stepExecute" class="step-pill">5. Gửi phản hồi</span>
           </div>
 
           <div id="ticketAlert" class="alert hidden" role="status" aria-live="polite"></div>
 
           <div class="ticket-split">
             <div class="ticket-pane">
-              <h3>Bản nháp phản hồi (draft_reply)</h3>
-              <div id="draftReplyBox" class="draft-box">Chưa có bản nháp. Nhấn “Phân tích &amp; Soạn nháp” để điều tra ticket và tạo nội dung đề xuất.</div>
+              <h3>Bản nháp phản hồi</h3>
+              <textarea id="draftReplyBox" class="draft-box" rows="9" placeholder="Chưa có bản nháp. Nhấn “Phân tích &amp; Soạn nháp” để đối chiếu dữ liệu và tạo nội dung đề xuất." aria-label="Bản nháp phản hồi" disabled></textarea>
               <div class="hitl-actions">
                 <button id="ticketApproveBtn" class="btn btn-success" type="button" disabled>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1215,7 +1226,7 @@
             </div>
 
             <div class="ticket-pane">
-              <h3>Ngữ cảnh điều tra &amp; Kết quả (related_context)</h3>
+              <h3>Dữ liệu đối chiếu từ hệ thống</h3>
               <pre id="ticketContextPre" class="context-pre">{}</pre>
             </div>
           </div>
@@ -1223,8 +1234,7 @@
       </section>
 
       <footer class="footer-bar">
-        <span>NLCNPM23CS-09: Harness Gatekeeper áp dụng RBAC, chặn cứng DELETE và lưu kiểm toán JSONL.</span>
-        <span>Mọi thao tác ghi chỉ thực thi sau xác nhận HITL.</span>
+        <span>Mọi thao tác ghi dữ liệu đều yêu cầu xác nhận trước khi thực thi và được lưu nhật ký kiểm toán.</span>
       </footer>
     </main>
   </div>
@@ -1458,7 +1468,7 @@
             chatLoadingNode = document.createElement("div");
             chatLoadingNode.className = "msg msg-loading";
             chatLoadingNode.setAttribute("role", "status");
-            chatLoadingNode.textContent = "Đang xử lý yêu cầu qua Harness Gatekeeper…";
+            chatLoadingNode.textContent = "Đang xử lý yêu cầu…";
             chatLog.appendChild(chatLoadingNode);
             chatLog.scrollTop = chatLog.scrollHeight;
           }
@@ -1596,21 +1606,24 @@
 
       function setTicketBusy(busy) {
         assistTicketBtn.disabled = busy;
-        ticketApproveBtn.disabled = busy || activePendingTicketId === null;
-        ticketRejectBtn.disabled = busy || activePendingTicketId === null;
+        const canAct = !busy && activePendingTicketId !== null;
+        draftReplyBox.disabled = !canAct;
+        ticketApproveBtn.disabled = !canAct;
+        ticketRejectBtn.disabled = !canAct;
       }
 
       assistTicketBtn.addEventListener("click", async () => {
         const ticketId = parseInt(ticketIdInput.value, 10);
         const sessionId = ticketSessionInput.value.trim() || "ticket-session-1";
         if (!Number.isInteger(ticketId) || ticketId <= 0) {
-          setTicketAlert("error", "ticket_id phải là số nguyên dương.");
+          setTicketAlert("error", "Mã phiếu hỗ trợ phải là số nguyên dương.");
           return;
         }
 
         activePendingTicketId = null;
+        draftReplyBox.value = "";
         setStepperState("idle");
-        setTicketAlert("info", "Đang chạy LangGraph (fetch_ticket, investigate, draft)…");
+        setTicketAlert("info", "Đang tiếp nhận phiếu, đối chiếu dữ liệu và soạn bản nháp…");
         setTicketBusy(true);
 
         try {
@@ -1628,7 +1641,7 @@
             return;
           }
 
-          draftReplyBox.textContent = data.draft_reply || "(Trống)";
+          draftReplyBox.value = data.draft_reply || "";
           ticketContextPre.textContent = JSON.stringify(data.related_context || {}, null, 2);
 
           if (data.requires_confirmation) {
@@ -1649,15 +1662,26 @@
         if (activePendingTicketId === null) return;
         const ticketId = activePendingTicketId;
         const sessionId = ticketSessionInput.value.trim() || "ticket-session-1";
+        const bodyPayload = { session_id: sessionId, approved };
 
-        setTicketAlert("info", approved ? "Đang gửi phê duyệt và thực thi reply_ticket qua Gatekeeper…" : "Đang hủy yêu cầu…");
+        if (approved === true) {
+          const editedDraft = draftReplyBox.value.trim();
+          if (!editedDraft) {
+            setTicketAlert("error", "Nội dung phản hồi không được để trống.");
+            draftReplyBox.focus();
+            return;
+          }
+          bodyPayload.draft_reply = editedDraft;
+        }
+
+        setTicketAlert("info", approved ? "Đang gửi phản hồi lên Dolibarr…" : "Đang hủy yêu cầu…");
         setTicketBusy(true);
 
         try {
           const resp = await fetch("/api/tickets/" + ticketId + "/confirm", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ session_id: sessionId, approved }),
+            body: JSON.stringify(bodyPayload),
           });
           const data = await resp.json().catch(() => ({ detail: "Phản hồi không phải JSON." }));
 
@@ -1667,6 +1691,9 @@
             return;
           }
 
+          if (data.draft_reply) {
+            draftReplyBox.value = data.draft_reply;
+          }
           activePendingTicketId = null;
           ticketContextPre.textContent = JSON.stringify(
             { related_context: data.related_context, data: data.data },
@@ -1694,7 +1721,7 @@
         ticketSessionInput.value = "ticket-" + Date.now().toString().slice(-6);
         activePendingTicketId = null;
         setStepperState("idle");
-        draftReplyBox.textContent = "Chưa có bản nháp. Nhấn “Phân tích & Soạn nháp” để điều tra ticket và tạo nội dung đề xuất.";
+        draftReplyBox.value = "";
         ticketContextPre.textContent = "{}";
         setTicketAlert("", "");
         setTicketBusy(false);

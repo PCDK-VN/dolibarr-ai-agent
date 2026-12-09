@@ -372,14 +372,22 @@ class TicketAssistRequest(BaseModel):
 
 
 class TicketConfirmRequest(BaseModel):
-    """Yêu cầu phê duyệt hoặc hủy bản nháp phản hồi ticket (HITL)."""
+    """Yêu cầu phê duyệt (có thể kèm bản nháp đã chỉnh sửa) hoặc hủy phản hồi ticket (HITL)."""
 
     session_id: str = Field(..., min_length=1, max_length=128)
     approved: bool
+    draft_reply: Optional[str] = Field(default=None, min_length=1, max_length=4000)
 
     @field_validator("session_id")
     @classmethod
     def reject_control_characters(cls, value: str) -> str:
+        return _validate_clean_text(value)
+
+    @field_validator("draft_reply")
+    @classmethod
+    def validate_optional_draft_reply(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
         return _validate_clean_text(value)
 
 
@@ -1131,6 +1139,16 @@ async def confirm_ticket_reply(
             related_context=values.get("related_context"),
         )
 
+    original_draft = str(values.get("draft_reply") or "").strip()
+    final_draft = request.draft_reply if request.draft_reply is not None else original_draft
+    if not final_draft:
+        raise HTTPException(status_code=422, detail="Nội dung phản hồi không được để trống.")
+
+    was_edited = request.draft_reply is not None and request.draft_reply != original_draft
+    state_update: Dict[str, Any] = {"user_approved": True}
+    if request.draft_reply is not None:
+        state_update["draft_reply"] = request.draft_reply
+
     record_audit_event(
         user_id="ticket_confirm",
         session_id=request.session_id,
@@ -1138,7 +1156,7 @@ async def confirm_ticket_reply(
         action_type="write",
         decision="approved",
         summary=f"Người dùng đã phê duyệt gửi phản hồi cho ticket #{ticket_id}.",
-        metadata={"ticket_id": ticket_id},
+        metadata={"ticket_id": ticket_id, "edited": was_edited},
     )
 
     async def _approved_gatekeeper(
@@ -1162,7 +1180,7 @@ async def confirm_ticket_reply(
         }
     }
     try:
-        await _ticket_graph.aupdate_state(approve_config, {"user_approved": True})
+        await _ticket_graph.aupdate_state(approve_config, state_update)
         final_state = await _ticket_graph.ainvoke(None, config=approve_config)
     except Exception as exc:  # noqa: BLE001
         logger.exception("Ticket confirm graph failed for ticket_id=%s", ticket_id)

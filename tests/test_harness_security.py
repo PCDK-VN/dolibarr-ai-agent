@@ -18,8 +18,8 @@ def test_demo_ui_served_at_root_and_demo_path(client):
         assert resp.status_code == 200
         assert "text/html" in resp.headers.get("content-type", "")
         assert "Dolibarr AI Agent" in resp.text
-        assert "Trợ lý AI (ReAct Loop + Harness)" in resp.text
-        assert "Xử lý Ticket (LangGraph HITL)" in resp.text
+        assert "Trợ lý nghiệp vụ" in resp.text
+        assert "Hỗ trợ xử lý Ticket" in resp.text
 
 
 def test_health_endpoint_reports_status_without_leaking_key(client, monkeypatch: pytest.MonkeyPatch):
