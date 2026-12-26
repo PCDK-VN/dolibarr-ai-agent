@@ -273,3 +273,97 @@ def test_ticket_confirm_rejects_invalid_edited_draft_with_422_and_zero_writes(cl
         )
         assert r_bad.status_code == 422
         assert reply_calls == []
+
+
+def test_ticket_confirm_records_real_approver_user_id_in_audit_logs(client):
+    """Truyền user_id='khoa_admin' vào /confirm phải ghi đúng user_id cho cả approved, executed và cancelled."""
+    reply_calls = []
+
+    def fake_get_ticket(ticket_id: int) -> str:
+        return json.dumps(
+            {
+                "ticket_id": ticket_id,
+                "ref": f"TK-{ticket_id}",
+                "subject": "Kiểm tra hóa đơn",
+                "message": "Vui lòng phản hồi giúp tôi.",
+            },
+            ensure_ascii=False,
+        )
+
+    def fake_reply(ticket_id: int, message: str) -> str:
+        reply_calls.append((ticket_id, message))
+        return json.dumps({"status": "success", "ticket_id": ticket_id}, ensure_ascii=False)
+
+    agent_graph.set_llm_factory(
+        lambda: FakeTicketLLM(tool_call=None, draft_text="Cảm ơn quý khách, chúng tôi đã ghi nhận yêu cầu.")
+    )
+
+    with patch.object(dolibarr_tools, "get_ticket_by_id", side_effect=fake_get_ticket), \
+         patch.object(dolibarr_tools, "reply_ticket", side_effect=fake_reply):
+        # 1. Phê duyệt bởi khoa_admin -> cả approved và executed đều ghi user_id='khoa_admin'
+        r_assist_ok = client.post(
+            "/api/tickets/31/assist",
+            json={"session_id": "sess-audit-approve", "user_id": "staff_a"},
+        )
+        assert r_assist_ok.status_code == 200
+
+        r_approve = client.post(
+            "/api/tickets/31/confirm",
+            json={
+                "session_id": "sess-audit-approve",
+                "approved": True,
+                "user_id": "khoa_admin",
+            },
+        )
+        assert r_approve.status_code == 200
+        assert len(reply_calls) == 1
+
+        # 2. Từ chối bởi khoa_admin -> cancelled ghi user_id='khoa_admin' và không gọi reply_ticket
+        r_assist_rej = client.post(
+            "/api/tickets/32/assist",
+            json={"session_id": "sess-audit-reject", "user_id": "staff_b"},
+        )
+        assert r_assist_rej.status_code == 200
+
+        r_reject = client.post(
+            "/api/tickets/32/confirm",
+            json={
+                "session_id": "sess-audit-reject",
+                "approved": False,
+                "user_id": "khoa_admin",
+            },
+        )
+        assert r_reject.status_code == 200
+        assert r_reject.json()["status"] == "cancelled"
+        assert len(reply_calls) == 1
+
+    r_audit = client.get("/api/audit-logs?limit=20")
+    assert r_audit.status_code == 200
+    items = r_audit.json()["items"]
+
+    approved_items = [
+        item for item in items
+        if item["session_id"] == "sess-audit-approve"
+        and item["tool"] == "reply_ticket"
+        and item["decision"] == "approved"
+    ]
+    executed_items = [
+        item for item in items
+        if item["session_id"] == "sess-audit-approve"
+        and item["tool"] == "reply_ticket"
+        and item["decision"] == "executed"
+    ]
+    cancelled_items = [
+        item for item in items
+        if item["session_id"] == "sess-audit-reject"
+        and item["tool"] == "reply_ticket"
+        and item["decision"] == "cancelled"
+    ]
+
+    assert len(approved_items) == 1
+    assert approved_items[0]["user_id"] == "khoa_admin"
+    assert len(executed_items) == 1
+    assert executed_items[0]["user_id"] == "khoa_admin"
+    assert len(cancelled_items) == 1
+    assert cancelled_items[0]["user_id"] == "khoa_admin"
+    assert all(item["user_id"] != "ticket_confirm" for item in items)

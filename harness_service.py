@@ -377,8 +377,9 @@ class TicketConfirmRequest(BaseModel):
     session_id: str = Field(..., min_length=1, max_length=128)
     approved: bool
     draft_reply: Optional[str] = Field(default=None, min_length=1, max_length=4000)
+    user_id: str = Field(default="default", min_length=1, max_length=128)
 
-    @field_validator("session_id")
+    @field_validator("session_id", "user_id")
     @classmethod
     def reject_control_characters(cls, value: str) -> str:
         return _validate_clean_text(value)
@@ -1106,7 +1107,7 @@ async def confirm_ticket_reply(
             return await execute_tool_via_harness(
                 tool_name,
                 arguments,
-                user_id="ticket_confirm",
+                user_id=request.user_id,
                 session_id=request.session_id,
                 allow_write=False,
                 store_pending=False,
@@ -1121,7 +1122,7 @@ async def confirm_ticket_reply(
         await _ticket_graph.aupdate_state(cancel_config, {"user_approved": False})
         await _ticket_graph.ainvoke(None, config=cancel_config)
         record_audit_event(
-            user_id="ticket_confirm",
+            user_id=request.user_id,
             session_id=request.session_id,
             tool="reply_ticket",
             action_type="write",
@@ -1150,7 +1151,7 @@ async def confirm_ticket_reply(
         state_update["draft_reply"] = request.draft_reply
 
     record_audit_event(
-        user_id="ticket_confirm",
+        user_id=request.user_id,
         session_id=request.session_id,
         tool="reply_ticket",
         action_type="write",
@@ -1167,7 +1168,7 @@ async def confirm_ticket_reply(
         return await execute_tool_via_harness(
             tool_name,
             arguments,
-            user_id="ticket_confirm",
+            user_id=request.user_id,
             session_id=request.session_id,
             allow_write=can_write,
             store_pending=False,

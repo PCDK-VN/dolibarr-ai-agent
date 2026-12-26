@@ -1569,6 +1569,7 @@
       );
 
       // ===== Tab 2: LangGraph Ticket HITL =====
+      const chatUserId = $("chatUserId");
       const ticketIdInput = $("ticketIdInput");
       const ticketSessionInput = $("ticketSessionId");
       const assistTicketBtn = $("assistTicketBtn");
@@ -1662,7 +1663,8 @@
         if (activePendingTicketId === null) return;
         const ticketId = activePendingTicketId;
         const sessionId = ticketSessionInput.value.trim() || "ticket-session-1";
-        const bodyPayload = { session_id: sessionId, approved };
+        const activeUser = chatUserId.value.trim() || "default";
+        const bodyPayload = { session_id: sessionId, approved, user_id: activeUser };
 
         if (approved === true) {
           const editedDraft = draftReplyBox.value.trim();

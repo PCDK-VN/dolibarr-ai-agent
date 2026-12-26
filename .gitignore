@@ -33,3 +33,5 @@ logs/
 .agents/skills/hallmark/
 .hallmark/
 skills-lock.json
+
+dolibarr_backup.sql
